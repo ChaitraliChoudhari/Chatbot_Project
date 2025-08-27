@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Chatbot</title>
+  <style>
+    body { font-family: Arial; background: #f2f2f2; }
+    .chatbox { width: 400px; margin: 50px auto; background: #fff; border-radius: 10px; padding: 20px; }
+    .messages { height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; }
+    .user { color: white; background: #007bff; padding: 5px 10px; border-radius: 10px; margin: 5px 0; display: inline-block; }
+    .bot { color: black; background: #e2e2e2; padding: 5px 10px; border-radius: 10px; margin: 5px 0; display: inline-block; }
+    input { width: 80%; padding: 10px; }
+    button { padding: 10px; }
+  </style>
+</head>
+<body>
+  <div class="chatbox">
+    <h2>AI Chatbot</h2>
+    <div class="messages" id="messages"></div>
+    <input type="text" id="user_input" placeholder="Type a message..." onkeydown="if(event.key==='Enter'){sendMessage();}">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    async function sendMessage() {
+  let userInput = document.getElementById("user_input").value;
+  if(!userInput) return;
+
+  let messagesDiv = document.getElementById("messages");
+  messagesDiv.innerHTML += `<div class="user">You: ${userInput}</div>`;
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+  // Replace 127.0.0.1:5000 if needed
+  let response = await fetch("http://127.0.0.1:5000/get", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ msg: userInput })
+  });
+
+  let data = await response.json();
+  messagesDiv.innerHTML += `<div class="bot">Bot: ${data.reply}</div>`;
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  document.getElementById("user_input").value = "";
+}
+
+  </script>
+</body>
+</html>
